@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatRupees, parseRupees } from '../src/money.js';
+import { describeShare, formatRupees, parseRupees } from '../src/money.js';
 
 test('turns typed rupees into paise', () => {
   assert.equal(parseRupees('900'), 90000);
@@ -18,4 +18,9 @@ test('rejects text that is not an amount', () => {
 test('shows paise as rupees', () => {
   assert.equal(formatRupees(90000), '₹900.00');
   assert.equal(formatRupees(10_000_000), '₹1,00,000.00');
+});
+
+test('describes the share while typing', () => {
+  assert.equal(describeShare(90000, 3), '₹300.00 each');
+  assert.equal(describeShare(10000, 3), '₹33.33 or ₹33.34 each');
 });

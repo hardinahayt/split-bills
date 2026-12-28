@@ -79,6 +79,9 @@ test('rejects invalid groups', async () => {
   assert.equal((await post({ name: 'Trip', memberIds: ['not-an-id'] })).status, 400);
   assert.equal((await post({ name: 'Trip', memberIds: ['a0000000-0000-4000-8000-00000000ffff'] })).status, 400);
   assert.equal((await post('{ broken json')).status, 400);
+  assert.equal((await post({ name: 'Tr\0ip', memberIds: [riya.id] })).status, 400);
+  assert.equal((await post({ name: 'x'.repeat(200_000), memberIds: [riya.id] })).status, 413);
+  assert.equal((await call('GET', '/groups/%E0', { token: amit.token })).status, 400);
   assert.equal((await post(undefined)).status, 400);
 });
 
@@ -105,6 +108,9 @@ test('splits an expense, lists newest first and calculates balances', async () =
   const { data } = await call('GET', path, { token: karan.token });
   assert.deepEqual(data.expenses.map((e) => e.description), ['Dinner', 'Taxi']);
   assert.deepEqual(balancesOf(data), { Amit: -23334, Karan: -33333, Riya: 56667 });
+
+  const { data: groups } = await call('GET', '/groups', { token: riya.token });
+  assert.equal(groups.find((g) => g.id === group.id).balance, 56667);
 });
 
 test('rejects invalid expenses and accepts the limits', async () => {

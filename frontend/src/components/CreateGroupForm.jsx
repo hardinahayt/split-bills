@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { useSubmit } from '../useSubmit.js';
+import Avatar from './Avatar.jsx';
 
 export default function CreateGroupForm({ user, onCreated }) {
   const [users, setUsers] = useState([]);
@@ -32,7 +33,7 @@ export default function CreateGroupForm({ user, onCreated }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="card" onSubmit={handleSubmit}>
       <h2>Create group</h2>
       <label>
         Group name
@@ -40,13 +41,14 @@ export default function CreateGroupForm({ user, onCreated }) {
       </label>
       <fieldset>
         <legend>Members</legend>
-        <label className="checkbox">
-          <input type="checkbox" checked disabled /> {user.name} (you)
+        <label className="member-choice">
+          <Avatar user={user} /> {user.name} (you)
+          <input type="checkbox" checked disabled />
         </label>
         {otherUsers.map((other) => (
-          <label key={other.id} className="checkbox">
+          <label key={other.id} className="member-choice">
+            <Avatar user={other} /> {other.name}
             <input type="checkbox" checked={memberIds.includes(other.id)} onChange={() => toggleMember(other.id)} />
-            {other.name}
           </label>
         ))}
       </fieldset>

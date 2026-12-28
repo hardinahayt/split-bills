@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { api } from '../api.js';
-import { formatRupees, parseRupees } from '../money.js';
+import { describeShare, formatRupees, parseRupees } from '../money.js';
 import { useSubmit } from '../useSubmit.js';
+import Avatar from './Avatar.jsx';
 
 export default function AddExpenseForm({ group, user, onAdded }) {
   const [description, setDescription] = useState('');
@@ -10,10 +11,11 @@ export default function AddExpenseForm({ group, user, onAdded }) {
   const [success, setSuccess] = useState('');
   const { pending, error, submit } = useSubmit();
 
+  const amount = parseRupees(amountText);
+
   async function handleSubmit(event) {
     event.preventDefault();
     setSuccess('');
-    const amount = parseRupees(amountText);
     const added = await submit(async () => {
       if (amount === null) throw new Error('Enter an amount like 250 or 99.50.');
       await api.addExpense(group.id, { description, amount, paidBy });
@@ -26,28 +28,36 @@ export default function AddExpenseForm({ group, user, onAdded }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="card add-expense" onSubmit={handleSubmit}>
       <h2>Add expense</h2>
+      <label>
+        Amount (₹)
+        <input required inputMode="decimal" placeholder="0.00" value={amountText} onChange={(e) => setAmountText(e.target.value)} />
+      </label>
       <label>
         What was it for?
         <input required maxLength={100} placeholder="Dinner" value={description} onChange={(e) => setDescription(e.target.value)} />
       </label>
-      <label>
-        Amount (₹)
-        <input required inputMode="decimal" placeholder="900.00" value={amountText} onChange={(e) => setAmountText(e.target.value)} />
-      </label>
-      <label>
-        Paid by
-        <select value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
+      <fieldset>
+        <legend>Paid by</legend>
+        <div className="people">
           {group.members.map((member) => (
-            <option key={member.id} value={member.id}>{member.name}</option>
+            <label key={member.id} className="person-choice">
+              <input type="radio" name="paidBy" checked={paidBy === member.id} onChange={() => setPaidBy(member.id)} />
+              <Avatar user={member} /> {member.name}
+            </label>
           ))}
-        </select>
-      </label>
-      <p className="muted">Split equally between all {group.members.length} members</p>
+        </div>
+      </fieldset>
+      <div className="form-end">
+        <p className="muted">
+          Split between {group.members.length}
+          {amount > 0 && <>, <strong className="amount">{describeShare(amount, group.members.length)}</strong></>}
+        </p>
+        <button disabled={pending}>{pending ? 'Adding…' : 'Add expense'}</button>
+      </div>
       {error && <p className="error" role="alert">{error}</p>}
       {success && <p className="success" role="status">{success}</p>}
-      <button disabled={pending}>{pending ? 'Adding…' : 'Add expense'}</button>
     </form>
   );
 }

@@ -12,6 +12,10 @@ export function errorHandler(error, req, res, next) {
   if (error.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'The request body is not valid JSON.' });
   }
+  // Other bad requests that Express itself rejects, like a body that is too large.
+  if (error.status >= 400 && error.status < 500) {
+    return res.status(error.status).json({ error: 'The request is not valid.' });
+  }
   // Anything else is a bug or an outage: log it, but do not leak the details.
   console.error(error);
   res.status(500).json({ error: 'Something went wrong. Please try again.' });

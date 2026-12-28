@@ -7,6 +7,12 @@ pg.types.setTypeParser(20, Number);
 
 export const pool = new pg.Pool({ connectionString: config.databaseUrl });
 
+// If PostgreSQL restarts, open connections emit an error, and Node stops the whole
+// process when nobody listens for it. The pool opens new connections by itself.
+const logError = (error) => console.error('Database connection lost:', error.message);
+pool.on('error', logError);
+pool.on('connect', (client) => client.on('error', logError));
+
 // Runs `work` inside one transaction: either every query is saved or none is.
 export async function withTransaction(work) {
   const client = await pool.connect();

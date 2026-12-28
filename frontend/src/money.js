@@ -12,3 +12,10 @@ export function parseRupees(text) {
   const [, whole, decimals = ''] = match;
   return Number(whole) * 100 + Number(decimals.padEnd(2, '0'));
 }
+
+// Shown while typing. The backend decides who gets the extra paisa.
+export function describeShare(amount, people) {
+  const share = Math.floor(amount / people);
+  if (amount % people === 0) return `${formatRupees(share)} each`;
+  return `${formatRupees(share)} or ${formatRupees(share + 1)} each`;
+}

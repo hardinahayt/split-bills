@@ -2,31 +2,30 @@ import { useState } from 'react';
 import { api } from '../api.js';
 import { formatRupees, parseRupees } from '../money.js';
 import { useSubmit } from '../useSubmit.js';
+import Avatar from './Avatar.jsx';
 
 export default function SettleUp({ group, onSettled }) {
   const [success, setSuccess] = useState('');
-  const nameOf = (id) => group.members.find((member) => member.id === id).name;
-
-  if (group.expenses.length === 0) return null;
+  const memberOf = (id) => group.members.find((member) => member.id === id);
 
   function handlePaid(payment) {
-    setSuccess(`${nameOf(payment.from)} paid ${nameOf(payment.to)} ${formatRupees(payment.amount)}`);
+    setSuccess(`${memberOf(payment.from).name} paid ${memberOf(payment.to).name} ${formatRupees(payment.amount)}`);
     onSettled();
   }
 
   return (
-    <section>
+    <section className="card">
       <h2>Settle up</h2>
-      {group.suggestedPayments.length === 0 && <p className="muted">Everyone is settled</p>}
-      <ul className="rows">
+      {group.suggestedPayments.length === 0 && <p className="muted">Nobody owes anything</p>}
+      <ul>
         {group.suggestedPayments.map((payment) => (
           <SuggestedPayment
             // The amount is part of the key so the input resets after a part payment.
             key={`${payment.from}-${payment.to}-${payment.amount}`}
             groupId={group.id}
             payment={payment}
-            fromName={nameOf(payment.from)}
-            toName={nameOf(payment.to)}
+            from={memberOf(payment.from)}
+            to={memberOf(payment.to)}
             onPaid={handlePaid}
           />
         ))}
@@ -36,7 +35,7 @@ export default function SettleUp({ group, onSettled }) {
   );
 }
 
-function SuggestedPayment({ groupId, payment, fromName, toName, onPaid }) {
+function SuggestedPayment({ groupId, payment, from, to, onPaid }) {
   const [open, setOpen] = useState(false);
   const [amountText, setAmountText] = useState((payment.amount / 100).toFixed(2));
   const { pending, error, submit } = useSubmit();
@@ -47,13 +46,19 @@ function SuggestedPayment({ groupId, payment, fromName, toName, onPaid }) {
       const amount = parseRupees(amountText);
       if (amount === null) throw new Error('Enter an amount like 250 or 99.50.');
       onPaid(await api.addSettlement(groupId, { from: payment.from, to: payment.to, amount }));
+      // Close the form, so the same payment can't be saved again while the group reloads.
+      setOpen(false);
     });
   }
 
   return (
     <li className="suggestion">
-      <span>{fromName} pays {toName} <strong className="amount">{formatRupees(payment.amount)}</strong></span>
-      {!open && <button type="button" className="link-button" onClick={() => setOpen(true)}>Record payment</button>}
+      <Avatar user={from} />
+      <span>
+        {from.name} pays {to.name}
+        <strong className="amount">{formatRupees(payment.amount)}</strong>
+      </span>
+      {!open && <button type="button" className="secondary" onClick={() => setOpen(true)}>Settle</button>}
       {open && (
         <form className="settle-form" onSubmit={handleSubmit}>
           <label>

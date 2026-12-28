@@ -8,12 +8,12 @@ Express 5 and PostgreSQL on the backend, React (Vite) on the frontend, all in Ja
 
 ## Running it
 
-You need Node.js 20.19+ or 22.12+ and a PostgreSQL 13+ database (local, Neon or Supabase).
+You need Node.js 20.19+ or 22.12+ and a PostgreSQL 13+ database. I used a local one.
 
 ### Backend
 
 ```bash
-createdb split_bills        # skip this if you use a cloud database
+createdb split_bills        # skip this if your database already exists
 cd backend
 npm install
 cp .env.example .env        # then set DATABASE_URL and JWT_SECRET
@@ -63,7 +63,7 @@ Every route except login needs an `Authorization: Bearer <token>` header. Amount
 | ------------------------------ | ------------------------------- | ------------------------------------------ |
 | `POST /auth/login`             | `{ email, password }`           | Returns a token and the user               |
 | `GET /users`                   |                                 | Users to pick from when creating a group   |
-| `GET /groups`                  |                                 | Groups I belong to                         |
+| `GET /groups`                  |                                 | Groups I belong to, with my balance in each |
 | `POST /groups`                 | `{ name, memberIds }`           | Creates a group, I am added automatically  |
 | `GET /groups/:id`              |                                 | Balances, expenses, payments, suggestions  |
 | `POST /groups/:id/expenses`    | `{ description, amount, paidBy }` | Adds an expense, split equally           |
@@ -104,7 +104,7 @@ Settle up, "who pays whom" suggestions, unit tests, and a layout that works on p
 
 - Editing and deleting expenses, and changing the members of a group.
 - Unequal splits.
-- Paging for long expense lists.
+- Paging for long expense lists. `GET /groups` also runs two queries per group to work out my balance, which would need one combined query if someone had hundreds of groups.
 - A limit on login attempts.
 - The token is in `localStorage`, which is simple and survives a refresh, but a script injected into the page could read it. An httpOnly cookie would be safer.
 - Tests for the React components.

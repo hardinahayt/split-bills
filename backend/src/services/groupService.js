@@ -15,7 +15,14 @@ export async function listGroups(userId) {
       ORDER BY g.created_at DESC`,
     [userId],
   );
-  return rows;
+
+  // Add my balance in each group, worked out the same way as on the group page.
+  return Promise.all(
+    rows.map(async (group) => {
+      const { balances } = await loadLedger(pool, group.id, group.members.map((m) => m.id));
+      return { ...group, balance: balances.get(userId) };
+    }),
+  );
 }
 
 export async function createGroup({ creatorId, name, memberIds }) {

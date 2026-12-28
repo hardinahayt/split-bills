@@ -11,6 +11,10 @@ export function parseText(value, field, maxLength) {
     throw new HttpError(400, `${field} is required.`);
   }
   const text = value.trim();
+  // PostgreSQL cannot store this character.
+  if (text.includes('\0')) {
+    throw new HttpError(400, `${field} contains an invalid character.`);
+  }
   if (text.length > maxLength) {
     throw new HttpError(400, `${field} must be ${maxLength} characters or fewer.`);
   }
