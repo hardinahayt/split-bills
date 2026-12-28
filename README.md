@@ -8,30 +8,72 @@ Express 5 and PostgreSQL on the backend, React (Vite) on the frontend, all in Ja
 
 ## Running it
 
-You need Node.js 20.19+ or 22.12+ and a PostgreSQL 13+ database. I used a local one.
+You need Node.js 20.19+ or 22.12+ and PostgreSQL 13+. I built and tested it on macOS. The Windows commands are for Command Prompt.
 
-### Backend
+### 1. Create the database
 
-```bash
-createdb split_bills        # skip this if your database already exists
-cd backend
-npm install
-cp .env.example .env        # then set DATABASE_URL and JWT_SECRET
-npm run db:setup            # creates the tables and the demo users
-npm start                   # http://localhost:4000
+Windows:
+
+```bat
+createdb -U postgres split_bills
 ```
 
-### Frontend
+If Windows can't find `createdb`, add PostgreSQL's `bin` folder to your PATH (for example `C:\Program Files\PostgreSQL\17\bin`), or create a database called `split_bills` in pgAdmin.
 
-In a second terminal:
+macOS / Linux:
+
+```bash
+createdb split_bills
+```
+
+### 2. Backend
+
+Windows:
+
+```bat
+cd backend
+npm install
+copy .env.example .env
+```
+
+macOS / Linux:
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+```
+
+Open `.env` and set:
+
+- `DATABASE_URL`: your PostgreSQL user and password. On Windows this is usually `postgresql://postgres:<password>@localhost:5432/split_bills`, with the password you chose when installing PostgreSQL. With Homebrew on macOS it is usually `postgresql://localhost:5432/split_bills`.
+- `JWT_SECRET`: any long random text.
+
+Then, on any system:
+
+```bash
+npm run db:setup
+npm start
+```
+
+`db:setup` creates the tables and the demo users. The API runs on http://localhost:4000.
+
+### 3. Frontend
+
+In a second terminal, starting from the project folder (same on every system):
 
 ```bash
 cd frontend
 npm install
-npm run dev                 # http://localhost:5173
+npm run dev
 ```
 
-If the backend is not on port 4000, start the frontend with `API_URL=http://localhost:<port> npm run dev`.
+Open http://localhost:5173.
+
+If the backend is not on port 4000, tell the frontend where it is:
+
+- Windows: `set "API_URL=http://localhost:5000" && npm run dev`
+- macOS / Linux: `API_URL=http://localhost:5000 npm run dev`
 
 ### Demo users
 
@@ -45,15 +87,19 @@ To see the 403 rule, create a group with only two of them and open its URL as th
 
 ### Tests
 
-```bash
-cd backend
-npm test                    # split, balance and suggestion calculations
-createdb split_bills_test
-npm run test:api            # the real API, on the database in TEST_DATABASE_URL
+These are the same on every system. In `backend`:
 
-cd ../frontend
-npm test                    # converting between rupees and paise
+```bash
+npm test
 ```
+
+This tests the split, balance and suggestion calculations. To test the real API as well, create a second database called `split_bills_test` (as in step 1), set `TEST_DATABASE_URL` in `.env`, and run:
+
+```bash
+npm run test:api
+```
+
+In `frontend`, `npm test` checks the conversion between rupees and paise.
 
 ## API
 
