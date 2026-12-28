@@ -1,3 +1,6 @@
+// All settings from the .env file are read here and nowhere else.
+// If something important is missing we stop at startup, instead of failing later
+// in the middle of a request.
 function required(name) {
   const value = process.env[name];
   if (!value) {

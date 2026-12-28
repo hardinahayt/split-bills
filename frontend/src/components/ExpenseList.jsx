@@ -3,7 +3,10 @@ import Avatar from './Avatar.jsx';
 
 const formatDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
+// All expenses, and below them the payments between members.
+// The backend already sends both with the newest first.
 export default function ExpenseList({ group, user }) {
+  // Expenses only store user ids, so look up the person to show the name.
   const memberOf = (id) => group.members.find((member) => member.id === id);
   const myShare = (expense) => expense.shares.find((share) => share.userId === user.id).amount;
 

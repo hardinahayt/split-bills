@@ -9,6 +9,8 @@ export function requireAuth(req, res, next) {
     throw new HttpError(401, 'Please log in.');
   }
 
+  // verify() throws if the token was changed, is expired or was signed with another secret.
+  // "sub" is the user id we put in the token at login.
   try {
     req.userId = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] }).sub;
   } catch {

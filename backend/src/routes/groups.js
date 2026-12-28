@@ -11,10 +11,13 @@ import {
 
 export const groupsRouter = Router();
 
+// GET /groups: the groups I am in.
 groupsRouter.get('/', async (req, res) => {
   res.json(await groupService.listGroups(req.userId));
 });
 
+// POST /groups: create a group. The creator comes from the token, not from the body,
+// so nobody can create a group in someone else's name.
 groupsRouter.post('/', async (req, res) => {
   const group = await groupService.createGroup({
     creatorId: req.userId,
@@ -31,10 +34,12 @@ groupsRouter.use('/:id', async (req, res, next) => {
   next();
 });
 
+// GET /groups/:id: everything the group page shows.
 groupsRouter.get('/:id', async (req, res) => {
   res.json(await groupService.getGroupDetails(req.groupId));
 });
 
+// POST /groups/:id/expenses: add an expense.
 groupsRouter.post('/:id/expenses', async (req, res) => {
   const expense = await groupService.addExpense({
     groupId: req.groupId,
@@ -46,6 +51,7 @@ groupsRouter.post('/:id/expenses', async (req, res) => {
   res.status(201).json(expense);
 });
 
+// POST /groups/:id/settlements: record that one member paid another back.
 groupsRouter.post('/:id/settlements', async (req, res) => {
   const settlement = await groupService.addSettlement({
     groupId: req.groupId,

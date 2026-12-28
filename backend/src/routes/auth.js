@@ -12,6 +12,7 @@ authRouter.post('/login', async (req, res) => {
   const email = parseText(req.body?.email, 'Email', 200).toLowerCase();
   const password = parseText(req.body?.password, 'Password', 200);
 
+  // $1 is filled in safely by the database driver, so nobody can sneak SQL into the email field.
   const { rows } = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
   const user = rows[0];
 
@@ -20,6 +21,7 @@ authRouter.post('/login', async (req, res) => {
     throw new HttpError(401, 'Wrong email or password.');
   }
 
+  // The token proves who the user is on every later request. It stops working after 8 hours.
   const token = jwt.sign({ sub: user.id }, config.jwtSecret, { expiresIn: '8h' });
   res.json({ token, user: { id: user.id, name: user.name, email: user.email } });
 });

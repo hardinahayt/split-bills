@@ -1,13 +1,16 @@
 import { formatRupees } from '../money.js';
 import Avatar from './Avatar.jsx';
 
+// Plus means others owe this person, minus means this person owes.
 function describe(balance) {
   if (balance > 0) return { text: 'gets back', className: 'gets' };
   if (balance < 0) return { text: 'owes', className: 'owes' };
   return { text: 'settled', className: 'muted' };
 }
 
+// Every member with a bar: red to the left if they owe, green to the right if they get back.
 export default function Balances({ members, user }) {
+  // The biggest balance gets the longest bar, and the others are drawn compared to it.
   const largest = Math.max(...members.map((member) => Math.abs(member.balance)));
 
   return (

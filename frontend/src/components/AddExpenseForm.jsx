@@ -7,10 +7,12 @@ import Avatar from './Avatar.jsx';
 export default function AddExpenseForm({ group, user, onAdded }) {
   const [description, setDescription] = useState('');
   const [amountText, setAmountText] = useState('');
+  // Most of the time you add what you paid yourself, so start with that.
   const [paidBy, setPaidBy] = useState(user.id);
   const [success, setSuccess] = useState('');
   const { pending, error, submit } = useSubmit();
 
+  // In paise, or null while the text is not a proper amount.
   const amount = parseRupees(amountText);
 
   async function handleSubmit(event) {
@@ -20,10 +22,12 @@ export default function AddExpenseForm({ group, user, onAdded }) {
       if (amount === null) throw new Error('Enter an amount like 250 or 99.50.');
       await api.addExpense(group.id, { description, amount, paidBy });
     });
+    // If it failed, keep what was typed so the user can fix it.
     if (!added) return;
     setSuccess(`${description.trim()} added, ${formatRupees(amount)}`);
     setDescription('');
     setAmountText('');
+    // Tells the group page to load again, which updates the balances and the list.
     onAdded();
   }
 
@@ -52,6 +56,7 @@ export default function AddExpenseForm({ group, user, onAdded }) {
       <div className="form-end">
         <p className="muted">
           Split between {group.members.length}
+          {/* Shows the share while you are still typing. */}
           {amount > 0 && <>, <strong className="amount">{describeShare(amount, group.members.length)}</strong></>}
         </p>
         <button disabled={pending}>{pending ? 'Adding…' : 'Add expense'}</button>

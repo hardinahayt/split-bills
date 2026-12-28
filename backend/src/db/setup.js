@@ -16,6 +16,8 @@ export async function setupDatabase() {
   const schema = await readFile(new URL('./schema.sql', import.meta.url), 'utf8');
   await pool.query(schema);
 
+  // We never save the real password, only its hash. 10 is how slow the hashing is,
+  // which makes guessing passwords slow too.
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   for (const user of DEMO_USERS) {
     await pool.query(

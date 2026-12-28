@@ -1,11 +1,13 @@
 import { HttpError } from '../lib/httpError.js';
 
+// Runs when no route matches the address.
 export function notFound(req, res) {
   res.status(404).json({ error: 'Not found.' });
 }
 
 // Express knows this is an error handler because it takes four arguments.
 export function errorHandler(error, req, res, next) {
+  // Errors we threw ourselves, for example "Group not found."
   if (error instanceof HttpError) {
     return res.status(error.status).json({ error: error.message });
   }

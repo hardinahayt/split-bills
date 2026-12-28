@@ -5,10 +5,13 @@ import Avatar from './Avatar.jsx';
 
 // The frame around every page after login: the sidebar, and the open page in <Outlet>.
 export default function Shell({ user, onLogOut }) {
+  // null means "still loading", an empty list means "no groups yet".
   const [groups, setGroups] = useState(null);
   const [error, setError] = useState('');
   const { pathname } = useLocation();
 
+  // useCallback keeps this the same function between renders, so the effect below
+  // does not run again and again.
   const loadGroups = useCallback(async () => {
     setError('');
     try {
@@ -40,6 +43,7 @@ export default function Shell({ user, onLogOut }) {
         </div>
       </aside>
       <main>
+        {/* The pages read these with useOutletContext(). */}
         <Outlet context={{ user, groups, error, loadGroups }} />
       </main>
     </div>

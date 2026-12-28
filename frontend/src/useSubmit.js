@@ -7,6 +7,7 @@ export function useSubmit() {
   const [error, setError] = useState('');
 
   async function submit(action) {
+    // While pending is true the form keeps its button disabled, so nobody can send it twice.
     setPending(true);
     setError('');
     try {

@@ -1,5 +1,6 @@
 import { formatRupees } from '../money.js';
 
+// The green tile. The groups page uses it too, for the total of all groups.
 export function MyBalance({ balance }) {
   if (balance === 0) return <div className="card main-stat"><dt>Your balance</dt><dd>Settled</dd></div>;
   return (
@@ -12,8 +13,10 @@ export function MyBalance({ balance }) {
 
 const sum = (numbers) => numbers.reduce((total, number) => total + number, 0);
 
+// The three tiles at the top of a group.
 export default function Summary({ group, user }) {
   const { expenses, members } = group;
+  // My part of every expense in this group.
   const myShares = expenses.map((expense) => expense.shares.find((share) => share.userId === user.id).amount);
 
   return (

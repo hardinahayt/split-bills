@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../api.js';
 import { useSubmit } from '../useSubmit.js';
 
+// The same users that "npm run db:setup" creates, so trying the app takes one click.
 const DEMO_ACCOUNTS = [
   { name: 'Amit', email: 'amit@example.com' },
   { name: 'Riya', email: 'riya@example.com' },
@@ -15,6 +16,7 @@ export default function LoginPage({ onLogIn }) {
   const { pending, error, submit } = useSubmit();
 
   function handleSubmit(event) {
+    // Without this the browser would reload the whole page.
     event.preventDefault();
     submit(async () => onLogIn(await api.logIn(email, password)));
   }

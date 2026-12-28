@@ -18,6 +18,7 @@ function GroupDetails({ id }) {
   const [group, setGroup] = useState(null);
   const [error, setError] = useState('');
 
+  // Runs when the page opens, and again after every new expense or payment.
   const loadGroup = useCallback(async () => {
     setError('');
     try {

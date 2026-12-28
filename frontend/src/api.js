@@ -1,3 +1,7 @@
+// Everything that talks to the backend is in this file.
+//
+// The session is the token and the user. It is kept in localStorage, so a page
+// refresh does not log you out.
 const SESSION_KEY = 'split-bills-session';
 
 export function loadSession() {
@@ -12,6 +16,7 @@ export function clearSession() {
   localStorage.removeItem(SESSION_KEY);
 }
 
+// Every call goes through here, so the token and the error handling are written only once.
 async function request(method, path, body) {
   const token = loadSession()?.token;
   const headers = { 'Content-Type': 'application/json' };
@@ -19,6 +24,7 @@ async function request(method, path, body) {
 
   let response;
   try {
+    // fetch only throws when the server cannot be reached. A 400 or 500 is handled below.
     response = await fetch(`/api${path}`, { method, headers, body: JSON.stringify(body) });
   } catch {
     throw new Error('Could not reach the server. Check your connection and try again.');
@@ -33,6 +39,7 @@ async function request(method, path, body) {
   throw new Error(data?.error ?? 'The server is not responding. Please try again.');
 }
 
+// One line for each thing the app can ask the backend.
 export const api = {
   logIn: (email, password) => request('POST', '/auth/login', { email, password }),
   getUsers: () => request('GET', '/users'),

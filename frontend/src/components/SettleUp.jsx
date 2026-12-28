@@ -4,6 +4,7 @@ import { formatRupees, parseRupees } from '../money.js';
 import { useSubmit } from '../useSubmit.js';
 import Avatar from './Avatar.jsx';
 
+// Shows who should pay whom. The backend works out these suggestions.
 export default function SettleUp({ group, onSettled }) {
   const [success, setSuccess] = useState('');
   const memberOf = (id) => group.members.find((member) => member.id === id);
@@ -35,6 +36,8 @@ export default function SettleUp({ group, onSettled }) {
   );
 }
 
+// One suggestion. "Settle" opens a small form with the full amount filled in, which
+// can be lowered if only a part was paid.
 function SuggestedPayment({ groupId, payment, from, to, onPaid }) {
   const [open, setOpen] = useState(false);
   const [amountText, setAmountText] = useState((payment.amount / 100).toFixed(2));

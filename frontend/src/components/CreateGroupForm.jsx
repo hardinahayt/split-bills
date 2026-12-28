@@ -12,11 +12,13 @@ export default function CreateGroupForm({ user, onCreated }) {
   const { pending, error, submit } = useSubmit();
 
   useEffect(() => {
+    // Get the people you can pick from, once, when the form appears.
     api.getUsers().then(setUsers, (err) => setUsersError(err.message));
   }, []);
 
   const otherUsers = users.filter((other) => other.id !== user.id);
 
+  // Tick adds the person to the list, untick removes them.
   function toggleMember(id) {
     setMemberIds((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
   }
@@ -43,6 +45,7 @@ export default function CreateGroupForm({ user, onCreated }) {
         <legend>Members</legend>
         <label className="member-choice">
           <Avatar user={user} /> {user.name} (you)
+          {/* You are always in your own group, so this one cannot be unticked. */}
           <input type="checkbox" checked disabled />
         </label>
         {otherUsers.map((other) => (

@@ -6,6 +6,7 @@ import GroupPage from './pages/GroupPage.jsx';
 import GroupsPage from './pages/GroupsPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 
+// Decides what to show: the login page, or the app if someone is logged in.
 export default function App() {
   const [session, setSession] = useState(loadSession);
 
@@ -20,6 +21,7 @@ export default function App() {
   }
 
   useEffect(() => {
+    // api.js sends this event when the backend says the token is no longer valid.
     window.addEventListener('session-expired', logOut);
     return () => window.removeEventListener('session-expired', logOut);
   }, []);
@@ -35,9 +37,11 @@ export default function App() {
 
   return (
     <Routes>
+      {/* Shell draws the sidebar, and the matching page below is shown inside it. */}
       <Route element={<Shell user={session.user} onLogOut={logOut} />}>
         <Route path="/" element={<GroupsPage />} />
         <Route path="/groups/:id" element={<GroupPage />} />
+        {/* Any unknown address goes back to the groups page. */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

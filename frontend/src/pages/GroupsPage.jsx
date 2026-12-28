@@ -4,6 +4,7 @@ import CreateGroupForm from '../components/CreateGroupForm.jsx';
 import { MyBalance } from '../components/Summary.jsx';
 import { formatRupees } from '../money.js';
 
+// The right side of each row: what I owe or get back in that group.
 function GroupBalance({ balance }) {
   if (balance === 0) return <span className="group-balance muted">settled</span>;
   return (
@@ -14,6 +15,7 @@ function GroupBalance({ balance }) {
   );
 }
 
+// The groups are loaded in Shell.jsx, because the sidebar needs them too.
 export default function GroupsPage() {
   const { user, groups, error, loadGroups } = useOutletContext();
 
@@ -22,6 +24,7 @@ export default function GroupsPage() {
       <h1>My groups</h1>
       {groups?.length > 0 && (
         <dl className="summary">
+          {/* My balance over all groups together. */}
           <MyBalance balance={groups.reduce((total, group) => total + group.balance, 0)} />
           <div className="card"><dt>Groups</dt><dd>{groups.length}</dd></div>
         </dl>

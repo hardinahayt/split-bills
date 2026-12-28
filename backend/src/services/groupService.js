@@ -3,6 +3,8 @@ import { pool, withTransaction } from '../db/pool.js';
 import { HttpError } from '../lib/httpError.js';
 import { calculateBalances, splitEqually, suggestPayments } from '../lib/money.js';
 
+// My groups, newest first, each with its members and my balance.
+// The inner SELECT packs the members of each group into one list.
 export async function listGroups(userId) {
   const { rows } = await pool.query(
     `SELECT g.id, g.name, g.created_at AS "createdAt",
@@ -25,6 +27,7 @@ export async function listGroups(userId) {
   );
 }
 
+// Creates the group and adds its members.
 export async function createGroup({ creatorId, name, memberIds }) {
   // The Set adds the creator and removes duplicates.
   const uniqueIds = [...new Set([creatorId, ...memberIds])];
@@ -36,6 +39,7 @@ export async function createGroup({ creatorId, name, memberIds }) {
     'SELECT id, name FROM users WHERE id = ANY($1) ORDER BY name',
     [uniqueIds],
   );
+  // We got back fewer users than we asked for, so at least one id is wrong.
   if (members.length !== uniqueIds.length) {
     throw new HttpError(400, 'One or more of the selected members do not exist.');
   }
@@ -46,6 +50,7 @@ export async function createGroup({ creatorId, name, memberIds }) {
        RETURNING id, name, created_at AS "createdAt"`,
       [name, creatorId],
     );
+    // unnest turns the list of ids into rows, so one query adds all the members.
     const group = rows[0];
     await client.query(
       'INSERT INTO group_members (group_id, user_id) SELECT $1, unnest($2::uuid[])',
@@ -71,6 +76,7 @@ export async function requireMembership(groupId, userId) {
   return memberIds;
 }
 
+// Saves an expense together with what each member owes for it.
 export async function addExpense({ groupId, memberIds, description, amount, paidBy }) {
   if (!memberIds.includes(paidBy)) {
     throw new HttpError(400, 'paidBy must be a member of the group.');
@@ -94,6 +100,7 @@ export async function addExpense({ groupId, memberIds, description, amount, paid
   });
 }
 
+// Everything the group page needs, in one answer.
 export async function getGroupDetails(groupId) {
   const { rows: groups } = await pool.query(
     'SELECT id, name, created_at AS "createdAt" FROM groups WHERE id = $1',
@@ -116,6 +123,7 @@ export async function getGroupDetails(groupId) {
   };
 }
 
+// Records that `from` gave money to `to`.
 export async function addSettlement({ groupId, memberIds, from, to, amount }) {
   if (!memberIds.includes(from) || !memberIds.includes(to)) {
     throw new HttpError(400, 'Both people must be members of the group.');
@@ -130,6 +138,7 @@ export async function addSettlement({ groupId, memberIds, from, to, amount }) {
     await client.query('SELECT id FROM groups WHERE id = $1 FOR UPDATE', [groupId]);
 
     const { balances } = await loadLedger(client, groupId, memberIds);
+    // Not more than the payer owes, and not more than the receiver should get.
     const mostAllowed = Math.min(-balances.get(from), balances.get(to));
     if (mostAllowed <= 0) {
       throw new HttpError(400, 'There is nothing to settle in this direction.');
