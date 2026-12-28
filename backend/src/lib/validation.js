@@ -1,0 +1,49 @@
+// Checks on request input. Each function returns the clean value or throws a 400.
+import { HttpError } from './httpError.js';
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const MIN_EXPENSE = 100; // ₹1
+const MAX_EXPENSE = 10_000_000; // ₹1,00,000
+
+export function parseText(value, field, maxLength) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new HttpError(400, `${field} is required.`);
+  }
+  const text = value.trim();
+  if (text.length > maxLength) {
+    throw new HttpError(400, `${field} must be ${maxLength} characters or fewer.`);
+  }
+  return text;
+}
+
+export function parseId(value, field) {
+  if (typeof value !== 'string' || !UUID_PATTERN.test(value)) {
+    throw new HttpError(400, `${field} is not a valid id.`);
+  }
+  return value.toLowerCase();
+}
+
+export function parseIdList(value, field) {
+  if (!Array.isArray(value)) {
+    throw new HttpError(400, `${field} must be a list of user ids.`);
+  }
+  return value.map((id) => parseId(id, `Each entry in ${field}`));
+}
+
+export function parseExpenseAmount(value) {
+  if (!Number.isInteger(value)) {
+    throw new HttpError(400, 'Amount must be a whole number of paise.');
+  }
+  if (value < MIN_EXPENSE || value > MAX_EXPENSE) {
+    throw new HttpError(400, 'Amount must be between ₹1 and ₹1,00,000.');
+  }
+  return value;
+}
+
+export function parseSettlementAmount(value) {
+  if (!Number.isSafeInteger(value) || value < 1) {
+    throw new HttpError(400, 'Amount must be a whole number of paise, 1 or more.');
+  }
+  return value;
+}
